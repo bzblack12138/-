@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小六壬智能占卜程序</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 520px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 1.8rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        textarea {
+            height: 70px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        button {
+            flex: 1;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495054 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .method-toggle {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .method-btn {
+            flex: 1;
+            padding: 0.75rem;
+            background-color: #f8f9fa;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #495057;
+        }
+        
+        .method-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .method-btn:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .result h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+        
+        .result p {
+            margin: 0.6rem 0;
+            color: #495057;
+            line-height: 1.5;
+        }
+        
+        .detected-type {
+            font-style: italic;
+            color: #6c757d;
+            margin-top: -0.4rem;
+            font-size: 0.9rem;
+        }
+        
+        .palm-highlight {
+            background: linear-gradient(120deg, #a18cd1 0%, #fbc2eb 100%);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+        
+        .calculation-steps {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+        .calculation-steps h4 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .step {
+            margin: 0.3rem 0;
+        }
+        
+        .question-analysis {
+            background-color: #e8f4f8;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            border-left: 3px solid #3498db;
+        }
+        
+        .disclaimer {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: #fff8e1;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            font-size: 0.9rem;
+            color: #5d4037;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ 小六壬智能占卜程序</h1>
+        
+        <div class="method-toggle">
+            <button class="method-btn active" onclick="switchMethod('datetime')">农历月日时辰法</button>
+            <button class="method-btn" onclick="switchMethod('numbers')">三数起课法</button>
+        </div>
+
+        <!-- 农历月日时辰输入 -->
+        <div id="datetime-input">
+            <div class="input-group">
+                <label for="lunar-month">农历月份：</label>
+                <select id="lunar-month">
+                    <option value="1">正月</option>
+                    <option value="2">二月</option>
+                    <option value="3">三月</option>
+                    <option value="4">四月</option>
+                    <option value="5">五月</option>
+                    <option value="6">六月</option>
+                    <option value="7">七月</option>
+                    <option value="8">八月</option>
+                    <option value="9">九月</option>
+                    <option value="10">十月</option>
+                    <option value="11">十一月</option>
+                    <option value="12">腊月</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="lunar-day">农历日期：</label>
+                <input type="number" id="lunar-day" min="1" max="30" value="15">
+                <div class="error" id="error-day"></div>
+            </div>
+            <div class="input-group">
+                <label for="hour">时辰：</label>
+                <select id="hour">
+                    <option value="1">子时 (23:00-01:00)</option>
+                    <option value="2">丑时 (01:00-03:00)</option>
+                    <option value="3">寅时 (03:00-05:00)</option>
+                    <option value="4">卯时 (05:00-07:00)</option>
+                    <option value="5">辰时 (07:00-09:00)</option>
+                    <option value="6">巳时 (09:00-11:00)</option>
+                    <option value="7">午时 (11:00-13:00)</option>
+                    <option value="8">未时 (13:00-15:00)</option>
+                    <option value="9">申时 (15:00-17:00)</option>
+                    <option value="10">酉时 (17:00-19:00)</option>
+                    <option value="11">戌时 (19:00-21:00)</option>
+                    <option value="12">亥时 (21:00-23:00)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 三数输入 -->
+        <div id="numbers-input" class="hidden">
+            <div class="input-group">
+                <label for="num1">第一个数字：</label>
+                <input type="number" id="num1" min="1" value="7">
+                <div class="error" id="error-num1"></div>
+            </div>
+            <div class="input-group">
+                <label for="num2">第二个数字：</label>
+                <input type="number" id="num2" min="1" value="9">
+                <div class="error" id="error-num2"></div>
+            </div>
+            <div class="input-group">
+                <label for="num3">第三个数字：</label>
+                <input type="number" id="num3" min="1" value="5">
+                <div class="error" id="error-num3"></div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="question">请详细描述您的问题：</label>
+            <textarea id="question" placeholder="越详细越好，例如：我在东南方投资股票能赚钱吗？/ 我的正缘在哪个方向？"></textarea>
+            <div class="detected-type" id="detected-type">系统将智能分析您的问题并给出针对性解读</div>
+        </div>
+        
+        <div class="button-group">
+            <button class="calculate-btn" onclick="calculate()">🔮 开始占卜</button>
+            <button class="reset-btn" onclick="resetForm()">🔄 重置</button>
+        </div>
+        
+        <div class="disclaimer">
+            ⚠️ 内容仅供娱乐参考，切勿当真 ⚠️
+        </div>
+        
+        <div class="result" id="result" style="display: none;">
+            <h2>占卜结果</h2>
+            <p id="start-palm"></p>
+            <p id="middle-palm"></p>
+            <p id="end-palm"></p>
+            <div id="question-analysis" class="question-analysis"></div>
+            <p id="interpretation"></p>
+            <p id="specific-interpretation"></p>
+            <div class="calculation-steps" id="calculation-steps" style="display: none;">
+                <h4>计算步骤：</h4>
+                <div id="steps-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 小六壬六神顺序（标准顺序）
+        const palms = ["大安", "留连", "速喜", "赤口", "小吉", "空亡"];
+        
+        // 六神方位对应
+        const palmDirections = {
+            "大安": "东北方",
+            "留连": "东南方", 
+            "速喜": "南方",
+            "赤口": "西方",
+            "小吉": "东方",
+            "空亡": "北方"
+        };
+        
+        // 通用解释
+        const generalInterpretations = {
+            "大安": "事事吉祥，百事皆顺，宜静不宜动。",
+            "留连": "事情拖延，反复不定，需耐心等待。",
+            "速喜": "喜事将至，快速成功，宜积极行动。",
+            "赤口": "口舌是非，争执冲突，需谨慎言行。",
+            "小吉": "小有吉利，平稳发展，需把握机会。",
+            "空亡": "事无结果，徒劳无功，宜重新规划。"
+        };
+
+        // 针对不同事项的详细解释（包含方位信息）
+        const specificInterpretations = {
+            success: {
+                "大安": "事情必然成功，过程顺利，结果圆满，宜在东北方行事。",
+                "留连": "成功会有所延迟，需多次努力，不可急躁，东南方有转机。",
+                "速喜": "迅速成功，时机成熟，可大胆推进，南方最为有利。",
+                "赤口": "困难重重，易生阻碍，需谨慎处理细节，西方需防小人。",
+                "小吉": "基本可成，但需主动争取，把握良机，东方贵人相助。",
+                "空亡": "难以成功，建议暂缓或另寻他法，北方不宜行事。"
+            },
+            location: {
+                "大安": "在东北方或家中静处，如书房、卧室等安静之地，物品未远。",
+                "留连": "在东南方向，或曾停留过的地方，可能被遮盖，需耐心寻找。",
+                "速喜": "在正南方，显眼处或高处，很快可找到，行动要快。",
+                "赤口": "在西方或金属相关之处，可能有破损或被移动，防人争夺。",
+                "小吉": "在东方，干净整洁之处，或与文具、文书相关，有贵人相助。",
+                "空亡": "物品已远去或不存在，难以寻回，建议放弃寻找。"
+            },
+            wealth: {
+                "大安": "财运稳定，在东北方有正财机会，宜守不宜冒进，稳中求胜。",
+                "留连": "财来财去，在东南方进账缓慢，需节约开支，避免投资。",
+                "速喜": "横财将至，在南方投资有利，可积极理财，但需把握时机。",
+                "赤口": "破财之象，在西方谨防诈骗、纠纷导致损失，避免借贷。",
+                "小吉": "小财可得，在东方宜从小处着手，积少成多，贵人助财。",
+                "空亡": "财源枯竭，在北方近期难有收入，需节俭度日，不宜投资。"
+            },
+            relationship: {
+                "大安": "感情稳定，正缘在东北方，婚姻和谐，是良缘之兆，宜把握。",
+                "留连": "感情进展缓慢，缘分在东南方，或有犹豫，需耐心沟通，勿急躁。",
+                "速喜": "喜结良缘，桃花在南方，感情升温，有望迅速确定关系，主动出击。",
+                "赤口": "口舌争执，感情在西方易有第三者，需注意言辞，防纠纷。",
+                "小吉": "感情顺利，贵人在东方，有贵人相助，可进一步发展，有利交往。",
+                "空亡": "感情空虚，缘分在北方未到，或关系难以为继，需重新考虑。"
+            },
+            health: {
+                "大安": "身体健康，百病不侵，安心调养即可，无需担忧。",
+                "留连": "小病缠绵，恢复缓慢，需持续治疗，不可中断。",
+                "速喜": "病情好转迅速，很快康复，吉兆，积极治疗。",
+                "赤口": "病痛较重，或有外伤，需及时就医，防并发症。",
+                "小吉": "身体小恙，无大碍，注意休息即可，有贵人相助。",
+                "空亡": "健康堪忧，需全面检查，不可大意，防病情恶化。"
+            },
+            travel: {
+                "大安": "出行顺利，一路平安，宜按计划进行，无阻碍。",
+                "留连": "行程延误，或有阻滞，需预留更多时间，防耽搁。",
+                "速喜": "旅途愉快，事半功倍，可能有意外收获，宜出行。",
+                "赤口": "旅途多争执或意外，需格外注意安全，防小人。",
+                "小吉": "出行小吉，基本顺利，但需防小麻烦，贵人相助。",
+                "空亡": "不宜出行，易遇空耗或无果而返，建议延期。"
+            },
+            exam: {
+                "大安": "考试顺利，发挥正常，有望取得好成绩，稳扎稳打。",
+                "留连": "成绩平平，需加倍努力，不可懈怠，防粗心。",
+                "速喜": "超常发挥，金榜题名，喜讯将至，把握机会。",
+                "赤口": "易出错漏，或有争议，需仔细检查，防失误。",
+                "小吉": "成绩良好，努力有回报，可更进一步，有贵人助。",
+                "空亡": "考试不利，准备不足，建议重新备考，不宜强求。"
+            },
+            career: {
+                "大安": "工作稳定，职位稳固，有晋升机会，宜保持现状。",
+                "留连": "工作进展缓慢，或有阻碍，需耐心等待时机，勿躁进。",
+                "速喜": "事业有成，贵人相助，有望快速升迁，主动争取。",
+                "赤口": "职场纷争，小人作祟，需谨慎处理人际关系，防口舌。",
+                "小吉": "工作顺利，小有成就，宜保持现状稳步发展，有利合作。",
+                "空亡": "事业不顺，建议调整方向或重新规划职业路径，不宜强求。"
+            },
+            legal: {
+                "大安": "官司有利，胜诉机会大，宜据理力争，证据充分。",
+                "留连": "官司拖延，反复审理，需有耐心准备充分证据，防反复。",
+                "速喜": "官司速决，结果有利，可快速解决纠纷，把握时机。",
+                "赤口": "官司不利，易有口舌，需谨慎应对避免激化矛盾，防败诉。",
+                "小吉": "官司小吉，基本有利，但需注意细节避免疏漏，有贵人助。",
+                "空亡": "官司不利，建议调解或重新考虑诉讼策略，避免损失。"
+            }
+        };
+
+        // 高级关键词映射表（包含方位关键词）
+        const advancedKeywordMap = {
+            success: {
+                keywords: ['成功', '成吗', '能成', '办成', '搞定', '完成', '实现', '达成', '做到', '行不行', '可不可以', '能不能', '是否可行', '有希望', '有机会', '结果', '结局'],
+                weight: 10
+            },
+            location: {
+                keywords: ['找', '丢失', '不见', '不见了', '丢了', '遗失', '位置', '在哪', '哪里', '方位', '寻', '找不到了', '找不到', '遗落', '落在', '放哪里', '藏', '隐藏', '东西', '物品', '人'],
+                weight: 10
+            },
+            wealth: {
+                keywords: ['财', '钱', '赚钱', '财运', '投资', '股票', '基金', '收入', '盈利', '发财', '赚钱', '财富', '金钱', '收益', '利润', '经济', '财务', '钱包', '银行卡', '生意', '买卖', '交易'],
+                weight: 10
+            },
+            relationship: {
+                keywords: ['感情', '恋爱', '婚姻', '结婚', '对象', '相亲', '分手', '复合', '桃花', '喜欢', '爱', '恋人', '男朋友', '女朋友', '夫妻', '情侣', '约会', '表白', '追求', '正缘', '姻缘', '缘分', '另一半'],
+                weight: 10
+            },
+            health: {
+                keywords: ['病', '健康', '身体', '生病', '康复', '治疗', '医院', '医生', '养生', '体检', '疼痛', '不舒服', '疾病', '医疗', '药', '手术', '痊愈', '症状', '身体状况'],
+                weight: 10
+            },
+            travel: {
+                keywords: ['出行', '旅行', '旅游', '出门', '路', '行程', '飞机', '火车', '开车', '交通', '航班', '车票', '道路', '远行', '搬家', '迁移', '路途', '安全', '出行计划'],
+                weight: 10
+            },
+            exam: {
+                keywords: ['考试', '考', '成绩', '分数', '升学', '录取', '面试', '学习', '学业', '毕业', '笔试', '口试', '录取', '通过', '挂科', '补考', '学位', '证书', '学业', '升学'],
+                weight: 10
+            },
+            career: {
+                keywords: ['工作', '事业', '职业', '升职', '加薪', '跳槽', '辞职', '创业', '生意', '公司', '老板', '同事', '职场', '职位', '合同', '项目', '业绩', '老板', '事业发展'],
+                weight: 10
+            },
+            legal: {
+                keywords: ['官司', '法律', '律师', '法院', '诉讼', '纠纷', '合同', '协议', '赔偿', '债务', '欠款', '诈骗', '违法', '警察', '调解', '仲裁', '判决', '证据', '法律问题'],
+                weight: 10
+            }
+        };
+
+        // 方位关键词检测
+        const directionKeywords = {
+            '东北': ['东北', '东北方', '东北部'],
+            '东南': ['东南', '东南方', '东南部'],
+            '南': ['南', '南方', '南部'],
+            '西': ['西', '西方', '西部'],
+            '东': ['东', '东方', '东部'],
+            '北': ['北', '北方', '北部']
+        };
+
+        // 语义分析函数（增强版）
+        function analyzeQuestionSemantically(question) {
+            const lowerQuestion = question.toLowerCase().trim();
+            
+            // 方位检测
+            let hasDirection = false;
+            for (const [direction, keywords] of Object.entries(directionKeywords)) {
+                for (const keyword of keywords) {
+                    if (lowerQuestion.includes(keyword)) {
+                        hasDirection = true;
+                        break;
+                    }
+                }
+                if (hasDirection) break;
+            }
+            
+            // 特殊问题模式识别（增强）
+            if (lowerQuestion.includes('正缘') || lowerQuestion.includes('姻缘') || 
+                lowerQuestion.includes('桃花') || lowerQuestion.includes('另一半') ||
+                lowerQuestion.includes('对象') || lowerQuestion.includes('结婚对象')) {
+                return 'relationship';
+            }
+            
+            if (lowerQuestion.includes('财运') || lowerQuestion.includes('赚钱') || 
+                lowerQuestion.includes('投资') || lowerQuestion.includes('股票') ||
+                lowerQuestion.match(/\b(钱|财)\b/) || 
+                (hasDirection && (lowerQuestion.includes('财') || lowerQuestion.includes('钱')))) {
+                return 'wealth';
+            }
+            
+            if (lowerQuestion.includes('能找到') || lowerQuestion.includes('找回来') || 
+                lowerQuestion.includes('在哪儿') || lowerQuestion.includes('在哪里') ||
+                (lowerQuestion.includes('丢失') && !lowerQuestion.includes('时间')) ||
+                lowerQuestion.includes('位置') || lowerQuestion.includes('方位')) {
+                return 'location';
+            }
+            
+            if (lowerQuestion.includes('成功') || lowerQuestion.includes('能成') || 
+                lowerQuestion.includes('行不行') || lowerQuestion.includes('可不可以') ||
+                (lowerQuestion.includes('做') && (lowerQuestion.includes('吗') || lowerQuestion.includes('?')))) {
+                return 'success';
+            }
+            
+            if (lowerQuestion.includes('感情') || lowerQuestion.includes('恋爱') || 
+                lowerQuestion.includes('婚姻') || lowerQuestion.includes('结婚') ||
+                lowerQuestion.includes('分手') || lowerQuestion.includes('复合')) {
+                return 'relationship';
+            }
+            
+            if (lowerQuestion.includes('健康') || lowerQuestion.includes('身体') || 
+                lowerQuestion.includes('病') || lowerQuestion.includes('医院') ||
+                lowerQuestion.includes('医生') || lowerQuestion.includes('治疗')) {
+                return 'health';
+            }
+            
+            if (lowerQuestion.includes('出行') || lowerQuestion.includes('旅行') || 
+                lowerQuestion.includes('旅游') || lowerQuestion.includes('出门') ||
+                lowerQuestion.includes('飞机') || lowerQuestion.includes('火车')) {
+                return 'travel';
+            }
+            
+            if (lowerQuestion.includes('考试') || lowerQuestion.includes('成绩') || 
+                lowerQuestion.includes('升学') || lowerQuestion.includes('录取') ||
+                lowerQuestion.includes('面试') || lowerQuestion.includes('学习')) {
+                return 'exam';
+            }
+            
+            if (lowerQuestion.includes('工作') || lowerQuestion.includes('事业') || 
+                lowerQuestion.includes('升职') || lowerQuestion.includes('加薪') ||
+                lowerQuestion.includes('跳槽') || lowerQuestion.includes('创业')) {
+                return 'career';
+            }
+            
+            if (lowerQuestion.includes('官司') || lowerQuestion.includes('法律') || 
+                lowerQuestion.includes('律师') || lowerQuestion.includes('法院') ||
+                lowerQuestion.includes('诉讼') || lowerQuestion.includes('纠纷')) {
+                return 'legal';
+            }
+            
+            // 关键词权重分析
+            let bestMatch = 'general';
+            let maxScore = 0;
+            
+            for (const [type, config] of Object.entries(advancedKeywordMap)) {
+                let score = 0;
+                for (const keyword of config.keywords) {
+                    if (lowerQuestion.includes(keyword)) {
+                        score += config.weight;
+                        if (lowerQuestion.split(' ').includes(keyword) || 
+                            lowerQuestion.startsWith(keyword) || 
+                            lowerQuestion.endsWith(keyword)) {
+                            score += 5;
+                        }
+                    }
+                }
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMatch = type;
+                }
+            }
+            
+            return maxScore > 0 ? bestMatch : 'general';
+        }
+
+        function detectQuestionType(question) {
+            if (!question.trim()) return 'general';
+            return analyzeQuestionSemantically(question);
+        }
+
+        function getChineseTypeName(type) {
+            const typeNames = {
+                'general': '一般事务',
+                'success': '事情成败',
+                'location': '失物/人位置',
+                'wealth': '财运',
+                'relationship': '感情/婚姻',
+                'health': '健康',
+                'travel': '出行',
+                'exam': '考试/学业',
+                'career': '事业/工作',
+                'legal': '官司/法律'
+            };
+            return typeNames[type] || '一般事务';
+        }
+
+        function getDetailedAnalysis(question, questionType, startPalm) {
+            if (!question.trim()) {
+                return "未提供具体问题，以上为通用解读。";
+            }
+            
+            const lowerQuestion = question.toLowerCase();
+            let analysis = "";
+            
+            // 检测方位关键词
+            let userDirection = null;
+            for (const [direction, keywords] of Object.entries(directionKeywords)) {
+                for (const keyword of keywords) {
+                    if (lowerQuestion.includes(keyword)) {
+                        userDirection = direction;
+                        break;
+                    }
+                }
+                if (userDirection) break;
+            }
+            
+            switch(questionType) {
+                case 'location':
+                    let item = "物品";
+                    if (lowerQuestion.includes('手机') || lowerQuestion.includes('电话')) {
+                        item = "手机";
+                    } else if (lowerQuestion.includes('钥匙')) {
+                        item = "钥匙";
+                    } else if (lowerQuestion.includes('钱包') || lowerQuestion.includes('钱')) {
+                        item = "钱包";
+                    } else if (lowerQuestion.includes('人') || lowerQuestion.includes('朋友') || lowerQuestion.includes('家人')) {
+                        item = "人";
+                    }
+                    
+                    if (userDirection) {
+                        analysis = `您询问在${userDirection}方寻找"${item}"。${startPalm}宫位显示：${specificInterpretations[questionType][startPalm]}`;
+                    } else {
+                        analysis = `根据您的问题，占卜针对"${item}"的寻找。${startPalm}宫位显示：${specificInterpretations[questionType][startPalm]}`;
+                    }
+                    break;
+                    
+                case 'wealth':
+                    let wealthType = "财运";
+                    if (lowerQuestion.includes('投资') || lowerQuestion.includes('股票') || lowerQuestion.includes('基金')) {
+                        wealthType = "投资";
+                    } else if (lowerQuestion.includes('工资') || lowerQuestion.includes('薪水')) {
+                        wealthType = "工资收入";
+                    } else if (lowerQuestion.includes('生意') || lowerQuestion.includes('创业')) {
+                        wealthType = "生意经营";
+                    }
+                    
+                    if (userDirection) {
+                        analysis = `您询问在${userDirection}方的"${wealthType}"。${startPalm}宫位显示：${specificInterpretations[questionType][startPalm]}`;
+                    } else {
+                        // 自动添加方位信息
+                        const direction = palmDirections[startPalm];
+                        analysis = `针对"${wealthType}"的占卜结果：${specificInterpretations[questionType][startPalm]}（${direction}为财运方位）`;
+                    }
+                    break;
+                    
+                case 'relationship':
+                    let relationshipType = "感情";
+                    if (lowerQuestion.includes('婚姻') || lowerQuestion.includes('结婚')) {
+                        relationshipType = "婚姻";
+                    } else if (lowerQuestion.includes('恋爱') || lowerQuestion.includes('对象')) {
+                        relationshipType = "恋爱关系";
+                    } else if (lowerQuestion.includes('分手') || lowerQuestion.includes('复合')) {
+                        relationshipType = "感情修复";
+                    } else if (lowerQuestion.includes('正缘') || lowerQuestion.includes('姻缘')) {
+                        relationshipType = "正缘方向";
+                    }
+                    
+                    if (userDirection) {
+                        analysis = `您询问在${userDirection}方的"${relationshipType}"。${startPalm}宫位显示：${specificInterpretations[questionType][startPalm]}`;
+                    } else {
+                        // 自动添加方位信息
+                        const direction = palmDirections[startPalm];
+                        analysis = `关于"${relationshipType}"的占卜：${specificInterpretations[questionType][startPalm]}（${direction}为桃花方位）`;
+                    }
+                    break;
+                    
+                case 'health':
+                    let healthAspect = "健康状况";
+                    if (lowerQuestion.includes('病') || lowerQuestion.includes('疾病')) {
+                        healthAspect = "疾病康复";
+                    } else if (lowerQuestion.includes('体检') || lowerQuestion.includes('检查')) {
+                        healthAspect = "健康检查";
+                    }
+                    
+                    analysis = `针对"${healthAspect}"的占卜结果：${specificInterpretations[questionType][startPalm]}`;
+                    break;
+                    
+                case 'career':
+                    let careerAspect = "事业发展";
+                    if (lowerQuestion.includes('升职') || lowerQuestion.includes('加薪')) {
+                        careerAspect = "职位晋升";
+                    } else if (lowerQuestion.includes('跳槽') || lowerQuestion.includes('换工作')) {
+                        careerAspect = "职业变动";
+                    } else if (lowerQuestion.includes('创业') || lowerQuestion.includes('生意')) {
+                        careerAspect = "创业项目";
+                    }
+                    
+                    analysis = `关于"${careerAspect}"的占卜：${specificInterpretations[questionType][startPalm]}`;
+                    break;
+                    
+                default:
+                    analysis = `${getChineseTypeName(questionType)}专项解读：${specificInterpretations[questionType][startPalm]}`;
+            }
+            
+            return analysis;
+        }
+
+        function switchMethod(method) {
+            const datetimeInput = document.getElementById('datetime-input');
+            const numbersInput = document.getElementById('numbers-input');
+            const datetimeBtn = document.querySelectorAll('.method-btn')[0];
+            const numbersBtn = document.querySelectorAll('.method-btn')[1];
+            
+            if (method === 'datetime') {
+                datetimeInput.classList.remove('hidden');
+                numbersInput.classList.add('hidden');
+                datetimeBtn.classList.add('active');
+                numbersBtn.classList.remove('active');
+            } else {
+                datetimeInput.classList.add('hidden');
+                numbersInput.classList.remove('hidden');
+                datetimeBtn.classList.remove('active');
+                numbersBtn.classList.add('active');
+            }
+        }
+
+        // 小六壬宫位计算函数（正确实现）
+        function calculatePalmPosition(startIndex, steps) {
+            return (startIndex + steps - 1) % 6;
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error').forEach(el => el.textContent = '');
+        }
+
+        function resetForm() {
+            document.getElementById('lunar-month').value = '1';
+            document.getElementById('lunar-day').value = '15';
+            document.getElementById('hour').value = '1';
+            document.getElementById('num1').value = '7';
+            document.getElementById('num2').value = '9';
+            document.getElementById('num3').value = '5';
+            document.getElementById('question').value = '';
+            document.getElementById('detected-type').textContent = '系统将智能分析您的问题并给出针对性解读';
+            document.getElementById('result').style.display = 'none';
+            clearErrors();
+            switchMethod('datetime');
+        }
+
+        function calculate() {
+            clearErrors();
+            let positions = [];
+            let steps = [];
+            
+            const numbersInput = document.getElementById('numbers-input');
+            if (!numbersInput.classList.contains('hidden')) {
+                // 使用三数法
+                const num1 = parseInt(document.getElementById('num1').value);
+                const num2 = parseInt(document.getElementById('num2').value);
+                const num3 = parseInt(document.getElementById('num3').value);
+                
+                let hasError = false;
+                if (isNaN(num1) || num1 < 1) {
+                    document.getElementById('error-num1').textContent = "请输入有效的正整数";
+                    hasError = true;
+                }
+                if (isNaN(num2) || num2 < 1) {
+                    document.getElementById('error-num2').textContent = "请输入有效的正整数";
+                    hasError = true;
+                }
+                if (isNaN(num3) || num3 < 1) {
+                    document.getElementById('error-num3').textContent = "请输入有效的正整数";
+                    hasError = true;
+                }
+                
+                if (hasError) return;
+                
+                const pos1 = calculatePalmPosition(0, num1);
+                positions.push(pos1);
+                steps.push(`从大安开始数${num1}步 → ${palms[pos1]}`);
+                
+                const pos2 = calculatePalmPosition(pos1, num2);
+                positions.push(pos2);
+                steps.push(`从${palms[pos1]}开始数${num2}步 → ${palms[pos2]}`);
+                
+                const pos3 = calculatePalmPosition(pos2, num3);
+                positions.push(pos3);
+                steps.push(`从${palms[pos2]}开始数${num3}步 → ${palms[pos3]}`);
+                
+                positions = [pos1, pos2, pos3];
+                
+            } else {
+                // 使用农历月日时辰法（正确的六壬算法）
+                const lunarMonth = parseInt(document.getElementById('lunar-month').value);
+                const lunarDay = parseInt(document.getElementById('lunar-day').value);
+                const hour = parseInt(document.getElementById('hour').value);
+                
+                if (lunarMonth < 1 || lunarMonth > 12 || lunarDay < 1 || lunarDay > 30 || hour < 1 || hour > 12) {
+                    document.getElementById('error-day').textContent = "请输入有效的农历日期（1-30）和时辰！";
+                    return;
+                }
+                
+                // 根据小六壬标准算法：月上起日，日上起时
+                // 1. 从大安开始数月份，得到起始位置
+                const monthPos = calculatePalmPosition(0, lunarMonth);
+                steps.push(`从大安开始数${lunarMonth}月 → ${palms[monthPos]}`);
+                
+                // 2. 从月份结果位置开始数日期
+                const dayPos = calculatePalmPosition(monthPos, lunarDay);
+                steps.push(`从${palms[monthPos]}开始数${lunarDay}日 → ${palms[dayPos]}`);
+                
+                // 3. 从日期结果位置开始数时辰
+                const hourPos = calculatePalmPosition(dayPos, hour);
+                steps.push(`从${palms[dayPos]}开始数${hour}时 → ${palms[hourPos]}`);
+                
+                // 三传：初传（月）、中传（日）、末传（时）
+                positions = [monthPos, dayPos, hourPos];
+            }
+            
+            const question = document.getElementById('question').value.trim();
+            let questionType = detectQuestionType(question);
+            
+            if (question) {
+                document.getElementById('detected-type').textContent = 
+                    `智能识别问题类型：${getChineseTypeName(questionType)}`;
+            } else {
+                document.getElementById('detected-type').textContent = 
+                    "未输入问题，使用通用解读";
+            }
+            
+            const startPalm = palms[positions[0]];
+            const middlePalm = palms[positions[1]];
+            const endPalm = palms[positions[2]];
+            
+            document.getElementById('start-palm').innerHTML = `<strong>初传（月）：</strong><span class="palm-highlight">${startPalm}</span>`;
+            document.getElementById('middle-palm').innerHTML = `<strong>中传（日）：</strong><span class="palm-highlight">${middlePalm}</span>`;
+            document.getElementById('end-palm').innerHTML = `<strong>末传（时）：</strong><span class="palm-highlight">${endPalm}</span>`;
+            
+            const analysis = getDetailedAnalysis(question, questionType, startPalm);
+            document.getElementById('question-analysis').textContent = analysis;
+            
+            document.getElementById('interpretation').innerHTML = `<strong>通用解读：</strong>${generalInterpretations[startPalm]}`;
+            
+            let specificText = "";
+            if (questionType === "general" || !specificInterpretations[questionType]) {
+                specificText = "此为通用占卜结果，适用于一般事务的吉凶判断。";
+            } else {
+                const typeName = getChineseTypeName(questionType);
+                specificText = `<strong>${typeName}专项解读：</strong>${specificInterpretations[questionType][startPalm]}`;
+            }
+            document.getElementById('specific-interpretation').innerHTML = specificText;
+            
+            const stepsContent = document.getElementById('steps-content');
+            stepsContent.innerHTML = '';
+            steps.forEach(step => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'step';
+                stepDiv.textContent = '• ' + step;
+                stepsContent.appendChild(stepDiv);
+            });
+            document.getElementById('calculation-steps').style.display = 'block';
+            
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
+
